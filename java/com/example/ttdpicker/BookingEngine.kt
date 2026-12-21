@@ -114,7 +114,7 @@ class BookingEngine(
     }
 
     private fun parseTodayTargetMs(raw: String): Long? {
-        val match = Regex("^(\d{1,2}):(\d{2})(?::(\d{2}))?$").find(raw) ?: return null
+        val match = Regex("^(\\d{1,2}):(\\d{2}(?::\\d{2})?)$").find(raw) ?: return null
         val hh = match.groupValues[1].toInt()
         val mm = match.groupValues[2].toInt()
         val ss = match.groupValues[3].toIntOrNull() ?: 0
