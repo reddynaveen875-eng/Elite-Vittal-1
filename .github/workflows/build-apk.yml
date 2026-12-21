@@ -1,0 +1,77 @@
+name: Build Elite Vittal APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android 35 Platform & Build Tools
+        run: |
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Install Kotlin Compiler
+        run: |
+          curl -sSL https://github.com/JetBrains/kotlin/releases/download/v1.9.24/kotlin-compiler-1.9.24.zip -o kotlin.zip
+          unzip -q kotlin.zip -d /tmp/
+
+      - name: Compile, Package & Sign APK
+        run: |
+          set -e
+          B="/tmp/ev_build"
+          rm -rf "$B" && mkdir -p "$B/classes" "$B/dex"
+          ANDROID_JAR="$ANDROID_HOME/platforms/android-35/android.jar"
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          KOTLIN_STDLIB="/tmp/kotlinc/lib/kotlin-stdlib.jar"
+
+          /tmp/kotlinc/bin/kotlinc -no-stdlib \
+            -cp "$ANDROID_JAR:$KOTLIN_STDLIB" \
+            -jvm-target 1.8 \
+            -d "$B/classes" \
+            java/com/example/ttdpicker/*.kt
+
+          "$BT/d8" --min-api 26 --output "$B/dex" \
+            $(find "$B/classes" -name "*.class") "$KOTLIN_STDLIB"
+
+          "$BT/aapt" package -f \
+            -M AndroidManifest.xml \
+            -S res \
+            -I "$ANDROID_JAR" \
+            -F "$B/unsigned.apk" \
+            --min-sdk-version 26 \
+            --target-sdk-version 35 \
+            --version-code 24 \
+            --version-name "24.1-vittal"
+
+          (cd "$B/dex" && zip -q "$B/unsigned.apk" classes.dex)
+          "$BT/zipalign" -p -f 4 "$B/unsigned.apk" "$B/aligned.apk"
+
+          keytool -genkeypair -keystore "$B/ev.jks" \
+            -storepass vittal123 -keypass vittal123 \
+            -alias vittal -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Elite Vittal"
+          "$BT/apksigner" sign \
+            --ks "$B/ev.jks" --ks-pass pass:vittal123 --key-pass pass:vittal123 \
+            --out "$B/Elite-Vittal-signed.apk" "$B/aligned.apk"
+          "$BT/apksigner" verify "$B/Elite-Vittal-signed.apk"
+
+      - name: Upload Signed APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Elite-Vittal-APK
+          path: /tmp/ev_build/Elite-Vittal-signed.apk
