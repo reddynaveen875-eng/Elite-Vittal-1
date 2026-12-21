@@ -443,7 +443,7 @@ class PickerService : AccessibilityService() {
             }
         }
         if (pilgrimSeen) return Pair(gen, after)
-        val a = all.indexOfFirst { Regex("^\d{1,3}$").matches((it.text?.toString() ?: "").trim()) }
+       val a = all.indexOfFirst { Regex("^\\d{1,3}$").matches((it.text?.toString() ?: "").trim()) }
         return Pair(gen, if (a >= 1) all.subList(a - 1, all.size) else emptyList())
     }
 
@@ -639,8 +639,7 @@ class PickerService : AccessibilityService() {
     }
 
     private fun parseDay(raw: String): Int? =
-        Regex("^\s*(\d{1,2})[/.\-]\d{1,2}[/.\-]\d{4}\s*$").find(raw)?.groupValues?.get(1)?.toIntOrNull()
-
+    Regex("^\\s*(\\d{1,2})[/.\\-]\\d{1,2}[/.\\-]\\d{4}\\s*$").find(raw)?.groupValues?.get(1)?.toIntOrNull()   
     private fun dayCells(root: AccessibilityNodeInfo): List<Pair<AccessibilityNodeInfo, Int>> {
         val out = ArrayList<Pair<AccessibilityNodeInfo, Int>>()
         walk(root) { n ->
