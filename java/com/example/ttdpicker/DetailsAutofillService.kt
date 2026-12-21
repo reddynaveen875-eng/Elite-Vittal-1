@@ -63,8 +63,8 @@ class DetailsAutofillService : AutofillService() {
     }
 
     private fun personIndex(text: String): Int? =
-        Regex("(pilgrim|passenger|devotee|traveller|traveler|person|p)\s*[_-]?\s*(\d)", RegexOption.IGNORE_CASE)
-            .find(text)?.groupValues?.get(2)?.toIntOrNull()
+    Regex("(pilgrim|passenger|devotee|traveller|traveler|person|p)\\s*[_-]?\\s*(\\d)", RegexOption.IGNORE_CASE)
+        .find(text)?.groupValues?.get(2)?.toIntOrNull()
 
     private fun norm(s: String) = s.lowercase().replace(Regex("[^a-z0-9]"), "")
 
@@ -129,7 +129,7 @@ class DetailsAutofillService : AutofillService() {
             return v
         }
         if (fc == null && sc == null && f.options == null) {
-            val tokens = s.label.lowercase().split(Regex("\W+")).filter { it.length > 2 }
+            val tokens = s.label.lowercase().split(Regex("\\W+")).filter { it.length > 2 }
             if (tokens.isNotEmpty() && tokens.all { f.text.lowercase().contains(it) }) return 6
         }
         return 0
