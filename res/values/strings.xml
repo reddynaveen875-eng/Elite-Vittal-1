@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Elite Vittal</string>
+    <string name="a11y_description">Assists with TTD booking forms, exact dropdown selection, and bounded calendar retries up to Review. CAPTCHA, OTP, and payment approvals stay manual.</string>
+</resources>
